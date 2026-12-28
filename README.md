@@ -1,2 +1,2 @@
 # interview-prep-dashboard-2027
-Personal website to track my progress across laptops 
+https://dmworld2199.github.io/interview-prep-dashboard-2027/
