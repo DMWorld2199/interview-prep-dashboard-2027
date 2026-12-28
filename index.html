@@ -13,12 +13,26 @@ select,input,textarea,button{background:var(--card);color:var(--ink);border:1px 
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(720px,92vw)}textarea{width:100%;box-sizing:border-box;height:50vh;font:13px/1.5 ui-monospace,monospace}
 a{color:var(--ink)}#bk{display:none;margin-top:8px}
 </style></head><body><main>
-<h1>My progress dashboard</h1><div id="msg">Loading your progress…</div>
+<h1>My progress dashboard</h1>
+<section id="auth" class="k" style="margin:12px 0">
+  <b style="font-size:1rem">Cloud sync</b>
+  <p id="authmsg" style="margin:6px 0;color:var(--mut)">Connect your account to sync progress across devices.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <input id="email" type="email" autocomplete="username" placeholder="Email address" style="flex:1;min-width:180px">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Password" style="flex:1;min-width:160px">
+    <button id="signin" type="button">Sign in</button>
+    <button id="signup" type="button">Create account</button>
+    <button id="signout" type="button" style="display:none">Sign out</button>
+  </div>
+</section>
+<div id="msg">Loading your progress…</div>
 <div class="c" id="stats"></div>
 <div id="f"><select id="wk"></select><select id="dy"><option value="">All days</option><option value="0">Mon</option><option value="1">Tue</option><option value="2">Wed</option><option value="3">Thu</option><option value="4">Fri</option><option value="5">Sat</option><option value="6">Sun</option></select><select id="ty"><option value="">All types</option><option value="n">NeetCode</option><option value="s">SQL</option><option value="t">Topics</option><option value="w">Week notes</option></select><select id="df"><option value="">Any difficulty</option><option value="E">Easy</option><option value="M">Medium</option><option value="H">Hard</option></select><select id="st"><option value="">Any status</option><option value="0">Pending</option><option value="1">Done</option><option value="2">Has notes</option></select><input id="q" placeholder="Search"></div>
 <div id="list"></div><p id="bk"><button id="ex">Export progress</button> <label>Import: <input type="file" id="im" accept=".json"></label></p>
 <dialog id="dlg"><h3 id="dt"></h3><textarea id="tx" maxlength="50000" placeholder="Notes, code, mistakes, revision date…"></textarea><p><button id="sv">Save</button> <button id="cl">Close</button> <span id="er"></span></p></dialog>
-</main><script>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const P=`Contains Duplicate;Valid Anagram;Two Sum;Group Anagrams;Top K Frequent Elements;Encode and Decode Strings;Product of Array Except Self;Valid Sudoku;Longest Consecutive Sequence;Valid Palindrome;Two Sum II;3Sum;Container With Most Water;Trapping Rain Water;Valid Parentheses;Min Stack;Evaluate Reverse Polish Notation;Generate Parentheses;Daily Temperatures;Car Fleet;Largest Rectangle in Histogram;Binary Search;Search a 2D Matrix;Koko Eating Bananas;Find Minimum in Rotated Sorted Array;Search in Rotated Sorted Array;Time Based Key-Value Store;Median of Two Sorted Arrays;Best Time to Buy and Sell Stock;Longest Substring Without Repeating Characters;Longest Repeating Character Replacement;Permutation in String;Minimum Window Substring;Sliding Window Maximum;Reverse Linked List;Merge Two Sorted Lists;Reorder List;Remove Nth Node From End;Copy List With Random Pointer;Add Two Numbers;Linked List Cycle;Find the Duplicate Number;LRU Cache;Merge K Sorted Lists;Reverse Nodes in K-Group;Invert Binary Tree;Maximum Depth of Binary Tree;Diameter of Binary Tree;Balanced Binary Tree;Same Tree;Subtree of Another Tree;Lowest Common Ancestor of a BST;Level Order Traversal;Right Side View;Count Good Nodes;Validate BST;Kth Smallest in a BST;Build Tree From Preorder and Inorder;Binary Tree Maximum Path Sum;Serialize and Deserialize Binary Tree;Implement Trie;Add and Search Words;Word Search II;Kth Largest in a Stream;Last Stone Weight;K Closest Points to Origin;Kth Largest in an Array;Task Scheduler;Design Twitter;Find Median From Data Stream;Subsets;Combination Sum;Permutations;Subsets II;Combination Sum II;Word Search;Palindrome Partitioning;Letter Combinations of a Phone Number;N-Queens;Number of Islands;Max Area of Island;Clone Graph;Walls and Gates;Rotting Oranges;Pacific Atlantic Water Flow;Surrounded Regions;Course Schedule;Course Schedule II;Graph Valid Tree;Number of Connected Components;Redundant Connection;Word Ladder;Reconstruct Itinerary;Min Cost to Connect All Points;Network Delay Time;Swim in Rising Water;Alien Dictionary;Cheapest Flights Within K Stops;Climbing Stairs;Min Cost Climbing Stairs;House Robber;House Robber II;Longest Palindromic Substring;Palindromic Substrings;Decode Ways;Coin Change;Maximum Product Subarray;Word Break;Longest Increasing Subsequence;Partition Equal Subset Sum;Unique Paths;Longest Common Subsequence;Stock With Cooldown;Coin Change II;Target Sum;Interleaving String;Longest Increasing Path in a Matrix;Distinct Subsequences;Edit Distance;Burst Balloons;Regular Expression Matching;Maximum Subarray;Jump Game;Jump Game II;Gas Station;Hand of Straights;Merge Triplets;Partition Labels;Valid Parenthesis String;Insert Interval;Merge Intervals;Non-overlapping Intervals;Meeting Rooms;Meeting Rooms II;Minimum Interval to Include Each Query;Rotate Image;Spiral Matrix;Set Matrix Zeroes;Happy Number;Plus One;Pow(x, n);Multiply Strings;Detect Squares;Single Number;Number of 1 Bits;Counting Bits;Reverse Bits;Missing Number;Sum of Two Integers;Reverse Integer`.split(';');
 const W=`REST APIs, FastAPI, Pydantic|Async and SQLAlchemy|Git, project layout, pytest|PySpark driver, executors, DAGs|Shuffles and joins~Start Project 1: repo, synthetic data, PySpark joins
 Skew and tuning|Partitioning and Parquet|Delta and Iceberg|Star schemas and SCD|Airflow~Project 1: reconciliation logic and DAG
@@ -47,7 +61,11 @@ items.push({id:'w'+w,w,day:6,t:'w',name:'Week '+w+' notes'});
 [...c.split('|'),b].forEach((x,j)=>items.push({id:'t'+w+'_'+j,w,day:j,t:'t',name:x}));
 for(let j=0;j<N[i];j++,p++){const x=P.indexOf(Q[p]);items.push({id:'n'+x,w,day:Math.min(5,j>>1),t:'n',name:Q[p],d:DIF[x],url:'https://leetcode.com/problemset/?search='+encodeURIComponent(Q[p])})}
 for(let j=0;j<S[i];j++,q++){const m=SQL[q-1],day=Math.min(5,j);if(m){const [a,slug]=m.split('|');items.push({id:'s'+q,w,day,t:'s',name:a.slice(2),d:a[0],url:U+'/'+slug})}else items.push({id:'s'+q,w,day,t:'s',name:'Premium SQL #'+q+' (pick from the list)',url:U})}});
-const $=i=>document.getElementById(i);let state={},col=null,ready=false,cur;
+const $=i=>document.getElementById(i);
+const SUPABASE_URL='https://gjujkayodhpyfsgrqtto.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_7J-aj5_unv8Uul96PizB9g_Oj2jOdmR';
+const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let state={},user=null,ready=false,cur,syncChannel=null;
 const now=Math.floor((Date.now()-new Date(2027,0,4))/6048e5)+1;
 $('wk').innerHTML='<option value="">All weeks</option>'+W.map((_,i)=>`<option value="${i+1}">Week ${i+1}</option>`).join('');
 $('wk').value=Math.min(12,Math.max(1,now));
@@ -55,20 +73,45 @@ function stat(label,f){const a=items.filter(f),d=a.filter(x=>state[x.id]?.done).
 function draw(){const w=$('wk').value,t=$('ty').value,d=$('df').value,s=$('st').value,k=$('q').value.toLowerCase(),y=$('dy').value;
 $('stats').innerHTML=stat('NeetCode',x=>x.t=='n')+stat('Easy',x=>x.d=='E')+stat('Medium',x=>x.d=='M')+stat('Hard',x=>x.d=='H')+stat('SQL',x=>x.t=='s')+stat('Topics',x=>x.t=='t')+(w?stat('Week '+w,x=>x.w==w&&x.t!='w'):'');
 const a=items.filter(x=>{const v=state[x.id]||{};return(!w||x.w==w)&&(!y||x.day==y)&&(!t||x.t==t)&&(!d||x.d==d)&&(!s||(s=='2'?v.note:!!v.done==(s=='1')))&&x.name.toLowerCase().includes(k)});
-$('list').innerHTML=a.map(x=>{const v=state[x.id]||{};return `<div class="i"><input type="checkbox" data-c="${x.id}" ${v.done?'checked':''} ${ready?'':'disabled'} aria-label="Done"><span>${x.url?`<a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>`:x.name}<br><small>Week ${x.w} ${DAY[x.day]} · ${{n:'NeetCode',s:'SQL',t:'Topic',w:'Notes'}[x.t]}</small></span><b class="${x.d||''}">${{E:'Easy',M:'Medium',H:'Hard'}[x.d]||''}</b><button data-n="${x.id}">${v.note?'Notes ✓':'Add notes'}</button></div>`}).join('')||'<p>Nothing matches these filters.</p>'}
+$('list').innerHTML=a.map(x=>{const v=state[x.id]||{};return `<div class="i"><input type="checkbox" data-c="${x.id}" ${v.done?'checked':''} ${ready?'':'disabled'} aria-label="Done"><span>${x.url?`<a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>`:x.name}<br><small>Week ${x.w} ${DAY[x.day]} · ${{n:'NeetCode',s:'SQL',t:'Topic',w:'Notes'}[x.t]}</small></span><b class="${x.d||''}">${{E:'Easy',M:'Medium',H:'Hard'}[x.d]||''}</b><button data-n="${x.id}" ${ready?'':'disabled'}>${v.note?'Notes ✓':'Add notes'}</button></div>`}).join('')||'<p>Nothing matches these filters.</p>'}
+function setAuthMessage(message){$('authmsg').textContent=message}
+function updateAuthUI(){const signed=!!user;$('email').style.display=signed?'none':'';$('password').style.display=signed?'none':'';$('signin').style.display=signed?'none':'';$('signup').style.display=signed?'none':'';$('signout').style.display=signed?'':'none';if(user)setAuthMessage('Signed in as '+user.email+'. Progress is syncing to Supabase.');}
+async function loadCloud(){
+  if(!client||!user){ready=true;draw();$('msg').textContent='Not signed in: progress is saved only in this browser. Sign in above to sync across devices.';$('bk').style.display='block';return}
+  $('msg').textContent='Loading your cloud progress…';ready=false;draw();
+  const {data,error}=await client.from('study_progress').select('item_id,done,note,updated_at');
+  if(error){$('msg').textContent='Could not load cloud progress: '+error.message;ready=true;draw();return}
+  const cloudIds=new Set((data||[]).map(r=>r.item_id));
+  state={};(data||[]).forEach(r=>state[r.item_id]={done:r.done,note:r.note||''});
+  // Bring over browser-only progress once, without overwriting existing cloud records.
+  let local={};try{local=JSON.parse(localStorage.getItem('dash'))||{}}catch(e){}
+  const missing=Object.entries(local).filter(([id])=>!cloudIds.has(id));
+  if(missing.length){const rows=missing.map(([item_id,v])=>({user_id:user.id,item_id,done:!!v.done,note:v.note||''}));const {error:upErr}=await client.from('study_progress').upsert(rows,{onConflict:'user_id,item_id'});if(!upErr)missing.forEach(([id,v])=>state[id]={done:!!v.done,note:v.note||''});}
+  localStorage.setItem('dash',JSON.stringify(state));
+  if(syncChannel)await client.removeChannel(syncChannel);
+  syncChannel=client.channel('study-progress-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'study_progress',filter:'user_id=eq.'+user.id},payload=>{
+    const row=payload.new;
+    if(payload.eventType==='DELETE'){const old=payload.old;if(old?.item_id)delete state[old.item_id]}
+    else if(row?.item_id)state[row.item_id]={done:!!row.done,note:row.note||''};
+    localStorage.setItem('dash',JSON.stringify(state));draw();
+  }).subscribe();
+  ready=true;$('bk').style.display='block';$('msg').textContent='Cloud synced. Changes from your other signed-in devices will appear automatically.';draw();
+}
 async function save(id,patch){const v={done:false,note:'',...state[id],...patch};
-try{if(col)await col.doc(id).set(v);else{localStorage.setItem('dash',JSON.stringify({...state,[id]:v}))}state[id]=v;return true}
-catch(e){$('msg').textContent='Could not save. Check your connection and sign-in, then try again.';return false}finally{draw()}}
+  try{
+    if(user&&client){const {error}=await client.from('study_progress').upsert({user_id:user.id,item_id:id,done:!!v.done,note:v.note||'',updated_at:new Date().toISOString()},{onConflict:'user_id,item_id'});if(error)throw error;}
+    state[id]=v;localStorage.setItem('dash',JSON.stringify(state));return true;
+  }catch(e){$('msg').textContent='Could not save: '+(e.message||'check your connection and sign-in.');return false}finally{draw()}}
+$('signin').onclick=async()=>{if(!client)return setAuthMessage('Supabase library did not load. Check your connection and reload.');const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return setAuthMessage('Enter your email and password.');$('signin').disabled=true;const {data,error}=await client.auth.signInWithPassword({email,password});$('signin').disabled=false;if(error){setAuthMessage(error.message);return}user=data.user;updateAuthUI();await loadCloud()};
+$('signup').onclick=async()=>{if(!client)return setAuthMessage('Supabase library did not load. Check your connection and reload.');const email=$('email').value.trim(),password=$('password').value;if(!email||!password)return setAuthMessage('Enter your email and password.');if(password.length<8)return setAuthMessage('Use a password with at least 8 characters.');$('signup').disabled=true;const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});$('signup').disabled=false;if(error){setAuthMessage(error.message);return}if(data.session){user=data.user;updateAuthUI();await loadCloud()}else setAuthMessage('Account created. Check your email to confirm, then return here and sign in.')};
+$('signout').onclick=async()=>{if(syncChannel&&client){await client.removeChannel(syncChannel);syncChannel=null}if(client)await client.auth.signOut();user=null;state={};ready=true;updateAuthUI();$('msg').textContent='Signed out. Your cloud progress remains saved. Sign in to load it again.';draw()};
 $('f').addEventListener('input',draw);
 $('list').addEventListener('change',e=>{if(e.target.dataset.c)save(e.target.dataset.c,{done:e.target.checked})});
 $('list').addEventListener('click',e=>{const id=e.target.dataset.n;if(!id)return;cur=id;$('dt').textContent=items.find(x=>x.id==id).name;$('tx').value=state[id]?.note||'';$('er').textContent='';$('sv').disabled=!ready;$('dlg').showModal()});
 $('sv').onclick=async()=>{$('er').textContent='Saving…';$('er').textContent=await save(cur,{note:$('tx').value})?'Saved':'Not saved. Copy your text before closing.'};
 $('cl').onclick=()=>$('dlg').close();
-function local(){try{state=JSON.parse(localStorage.getItem('dash'))||{}}catch(e){}ready=true;$('bk').style.display='block';$('msg').textContent='Not synced: progress stays in this browser only. Sign in to Claude to sync.';draw()}
-$('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)]));a.download='study-progress.json';a.click()};
-$('im').onchange=async e=>{try{state={...state,...JSON.parse(await e.target.files[0].text())};localStorage.setItem('dash',JSON.stringify(state));draw()}catch(x){$('msg').textContent='That file could not be imported.'}};
+$('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='study-progress.json';a.click();URL.revokeObjectURL(a.href)};
+$('im').onchange=async e=>{try{const incoming=JSON.parse(await e.target.files[0].text());for(const [id,v] of Object.entries(incoming)){const ok=await save(id,{done:!!v.done,note:v.note||''});if(!ok)throw Error('One or more records could not be saved.')}$('msg').textContent='Import complete.'}catch(x){$('msg').textContent='That file could not be imported: '+x.message}finally{e.target.value=''}};
 draw();
-(async()=>{try{const db=window.claude&&await claude.use('db'),user=db&&await claude.use('user');if(!user)return local();
-col=db.collection('data/users/'+await user.id());
-col.onSnapshot(s=>{s.docs.forEach(x=>state[x.id]={...x.data()});ready=true;$('msg').textContent='Synced to your Claude account.';draw()},()=>{$('msg').textContent='Could not load your progress. Reload the page.'})}catch(e){local()}})();
+(async()=>{if(!client){ready=true;draw();$('msg').textContent='Supabase connection library failed to load. Check your internet connection.';setAuthMessage('Could not load Supabase client.');return}const {data,error}=await client.auth.getSession();if(error){ready=true;draw();$('msg').textContent='Could not check sign-in: '+error.message;return}user=data.session?.user||null;updateAuthUI();if(user)await loadCloud();else{ready=true;draw();$('msg').textContent='Not signed in: progress is saved only in this browser. Sign in above to sync across devices.';$('bk').style.display='block'}})();
 </script></body></html>
